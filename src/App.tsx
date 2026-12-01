@@ -13,6 +13,7 @@ import ContactPage from "./pages/ContactPage";
 import TermsPage from "./pages/TermsPage";
 import PrivacyPage from "./pages/PrivacyPage";
 import AboutPage from "./pages/AboutPage";
+import NewsletterActionPage from "./pages/NewsletterActionPage"
 import ScrollToTop from "./components/ScrollToTop";
 import AdminLogin from "./pages/admin/AdminLogin";
 import RequireAdmin from "./pages/admin/RequireAdmin";
@@ -46,6 +47,8 @@ function App() {
             <Route path="terms" element={<TermsPage />} />
             <Route path="privacy" element={<PrivacyPage />} />
             <Route path="about" element={<AboutPage />} />
+            <Route path="/newsletter/confirm" element={<NewsletterActionPage mode="confirm" />}/>
+            <Route path="/newsletter/unsubscribe" element={<NewsletterActionPage mode="unsubscribe" />}/>
             <Route path="*" element={<NotFound />} />
           </Route>
 

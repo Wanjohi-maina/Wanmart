@@ -1,7 +1,11 @@
 import { useState } from 'react'
+import { Link } from 'react-router-dom'
 import { supabase } from '../lib/supabaseClient'
 
-export default function NewsletterSignup() {
+// The form stays hidden until emails can reach customers.
+const enabled = import.meta.env.VITE_NEWSLETTER_ENABLED === 'true'
+
+function NewsletterForm() {
     const [email, setEmail] = useState('')
     const [trap, setTrap] = useState('')
     const [status, setStatus] = useState<'idle' | 'sending' | 'done'>('idle')
@@ -9,13 +13,9 @@ export default function NewsletterSignup() {
 
     async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
         e.preventDefault()
-        if (status === 'sending') return
-
-        if (email.trim() === '') {
-            setError('Please enter your email address.')
-            return
-        }
         setError(null)
+
+        if (email.trim() === '') return
 
         // Bots fill in hidden fields. Pretend it worked and save nothing.
         if (trap !== '') {
@@ -25,28 +25,22 @@ export default function NewsletterSignup() {
 
         setStatus('sending')
 
-        try {
-            const { error: rpcError } = await supabase.rpc(
-                'subscribe_newsletter',
-                { p_email: email.trim() },
-            )
+        const { error: rpcError } = await supabase.rpc('subscribe_newsletter', {
+            p_email: email.trim(),
+        })
 
-            if (rpcError) {
-                setStatus('idle')
-                setError(
-                    rpcError.message.includes('valid email')
-                        ? 'Please enter a valid email address.'
-                        : 'Something went wrong. Please try again.',
-                )
-                return
-            }
-
-            setEmail('')
-            setStatus('done')
-        } catch {
+        if (rpcError) {
             setStatus('idle')
-            setError('Something went wrong. Please try again.')
+            setError(
+                rpcError.message.includes('valid email')
+                    ? 'Please enter a valid email address.'
+                    : 'Something went wrong. Please try again.',
+            )
+            return
         }
+
+        setEmail('')
+        setStatus('done')
     }
 
     return (
@@ -65,7 +59,9 @@ export default function NewsletterSignup() {
                         className="mt-6 text-sm font-medium text-gray-900"
                         role="status"
                     >
-                        Thanks. We've saved your email.
+                        Almost done. Check your inbox for an email to confirm
+                        your subscription. If you don't see it, look in your
+                        spam folder.
                     </p>
                 ) : (
                     <form
@@ -124,10 +120,20 @@ export default function NewsletterSignup() {
                 {status !== 'done' && (
                     <p className="mt-3 text-xs text-gray-400">
                         We'll only send occasional updates. You can unsubscribe
-                        at any time.
+                        at any time. See our{' '}
+                        <Link to="/privacy" className="underline">
+                            privacy policy
+                        </Link>
+                        .
                     </p>
                 )}
             </div>
         </section>
     )
+}
+
+export default function NewsletterSignup() {
+    if (!enabled) return null
+
+    return <NewsletterForm />
 }
