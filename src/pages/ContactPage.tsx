@@ -29,7 +29,7 @@ export default function ContactPage() {
                 href="tel:+254142436280"
                 className="font-medium text-orange-600 transition-colors hover:text-orange-700 hover:underline"
               >
-                0142 436 280
+                0700 000 000
               </a>
             </p>
 
